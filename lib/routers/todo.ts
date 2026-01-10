@@ -9,6 +9,30 @@ export const todoRouter = router({
     return db.select().from(todosTable).orderBy(asc(todosTable.id));
   }),
 
+  renameCategory: publicProcedure
+  .input(
+    z.object({
+      oldName: z.string().min(1),
+      newName: z.string().min(1),
+    })
+  )
+  .mutation(async ({ input }) => {
+    try {
+      return await db
+        .update(todosTable)
+        .set({ category: input.newName })
+        .where(eq(todosTable.category, input.oldName));
+    } catch (error) {
+      console.error("Error renaming category:", error);
+      throw new Error(
+        `Failed to rename category: ${
+          error instanceof Error ? error.message : String(error)
+        }`
+      );
+    }
+  }),
+
+
   getCategories: publicProcedure.query(async () => {
     const todos = await db.select().from(todosTable);
     const categories = new Set<string>();

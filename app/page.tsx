@@ -51,6 +51,14 @@ export default function Home() {
     }
   })
 
+  const renameCategory = trpc.todo.renameCategory.useMutation({
+    onSuccess: () => {
+      utils.todo.list.invalidate();
+      utils.todo.getCategories.invalidate();
+    },
+  });
+  
+
   // Group todos by category
   const todosByCategory = useMemo(() => {
     const grouped: Record<string, typeof allTodos.data> = {};
@@ -91,6 +99,12 @@ export default function Home() {
       utils.todo.getCategories.invalidate();
     },
   });
+
+
+  const handleRenameCategory = (oldName: string, newName: string) => {
+    renameCategory.mutate({ oldName, newName });
+    categoryForm.reset();
+  };
 
   const handleCreateCategory = categoryForm.handleSubmit((data) => {
     createTodo.mutate({
@@ -144,7 +158,7 @@ export default function Home() {
           error={categoryForm.formState.errors.categoryName?.message}
         />
 
-        <div className="space-y-6 ">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {categories.data?.map((category) => {
             const categoryTodos = todosByCategory.grouped[category] || [];
             return (
@@ -160,7 +174,8 @@ export default function Home() {
                 onSave={handleSaveEdit}
                 onCancel={handleCancelEdit}
                 onDelete={(id) => deleteTodo.mutate({ id })}
-              />
+                onRenameCategory={(newName) => handleRenameCategory(category, newName)}
+                />
             );
           })}
 
